@@ -1,0 +1,21 @@
+[Unit]
+Description=AMP32 control interface for Home Assistant
+After=network.target amp32d.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/bin/amp32_api.py
+User=amp32
+Group=amp32
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/etc/amp32
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target

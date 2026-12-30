@@ -1,0 +1,5 @@
+#!/bin/sh
+# Goes in /usr/lib/systemd/system-shutdown/. Runs last, after the disks are safe:
+# switches the amplifier off. Not on a restart.
+case "$1" in poweroff|halt) /usr/local/bin/amp32d -b ;; esac
+exit 0

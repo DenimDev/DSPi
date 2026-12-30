@@ -1,0 +1,18 @@
+[Unit]
+Description=AMP32 audio
+Wants=network-online.target
+After=network-online.target sound.target
+
+[Service]
+ExecStart=/usr/local/bin/amp32d -c /etc/amp32/amp32.conf -S /run/amp32/ctl.sock
+Group=amp32
+RuntimeDirectory=amp32
+RuntimeDirectoryMode=0750
+Restart=always
+RestartSec=2
+TimeoutStopSec=5
+LimitRTPRIO=60
+LimitMEMLOCK=infinity
+
+[Install]
+WantedBy=multi-user.target

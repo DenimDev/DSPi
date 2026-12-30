@@ -1,0 +1,16 @@
+; Pi 5 (RP1) link sender: 4 data bits + clock, one block per READY pulse.
+; At 200 MHz one nibble takes 8 cycles = 25 MHz.
+; READY must go low and then high for each block. The low part is checked before
+; the next block is fetched, so a pulse is not missed while the FIFO is empty.
+; SPDX-License-Identifier: GPL-3.0-or-later
+.pio_version 0
+.program link_tx
+.side_set 1
+.wrap_target
+    wait 0 pin 0      side 0
+    out y, 32         side 0    ; nibbles - 1
+    wait 1 pin 0      side 0
+nibble:
+    out pins, 4       side 0 [3]
+    jmp y-- nibble    side 1 [3]
+.wrap
