@@ -1,0 +1,31 @@
+cmake_minimum_required(VERSION 3.13...3.27)
+set(PICO_BOARD pico2 CACHE STRING "Board")
+include(${CMAKE_CURRENT_LIST_DIR}/../../firmware/pico_sdk_import.cmake)
+project(amp32_pico C CXX ASM)
+set(CMAKE_C_STANDARD 11)
+pico_sdk_init()
+
+# Folder with card_ic_tas6884.c and tas6884.c, see README.md. Without it TAS6884 cards stay off.
+set(AMP32_PRIVATE "$ENV{AMP32_PRIVATE}" CACHE PATH "Folder with the TAS6884 driver")
+if(AMP32_PRIVATE)
+    set(card_ic ${AMP32_PRIVATE}/card_ic_tas6884.c ${AMP32_PRIVATE}/tas6884.c)
+else()
+    set(card_ic card_ic_none.c)
+endif()
+
+# amp32_pico       = for the backplane
+# amp32_pico_bench = Pi + Pico on the bench: makes its own clock, no amp control
+foreach(t amp32_pico amp32_pico_bench)
+    add_executable(${t} main.c power.c ${card_ic})
+    pico_generate_pio_header(${t} ${CMAKE_CURRENT_LIST_DIR}/tdm8x4.pio)
+    pico_generate_pio_header(${t} ${CMAKE_CURRENT_LIST_DIR}/link_rx.pio)
+    target_include_directories(${t} PRIVATE ${CMAKE_CURRENT_LIST_DIR} ${CMAKE_CURRENT_LIST_DIR}/../common)
+    target_compile_options(${t} PRIVATE -Wall -Wextra)
+    target_compile_definitions(${t} PRIVATE PICO_STDIO_USB_STDOUT_TIMEOUT_US=5000)
+    target_link_libraries(${t} pico_stdlib pico_multicore hardware_pio hardware_dma hardware_i2c hardware_pwm hardware_uart hardware_watchdog)
+    pico_enable_stdio_usb(${t} 1)
+    pico_enable_stdio_uart(${t} 0)
+    pico_set_binary_type(${t} copy_to_ram)
+    pico_add_extra_outputs(${t})
+endforeach()
+target_compile_definitions(amp32_pico_bench PRIVATE AMP32_BENCH=1)

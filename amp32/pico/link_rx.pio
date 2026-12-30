@@ -1,0 +1,9 @@
+; Pi to Pico link receiver. Pins: D0..D3, then CLK. Data is read on the rising edge.
+; SPDX-License-Identifier: GPL-3.0-or-later
+.pio_version 0
+.program link_rx
+.wrap_target
+    wait 0 pin 4
+    wait 1 pin 4
+    in pins, 4
+.wrap

@@ -1,0 +1,38 @@
+; Eight TDM lines, 4 slots of 32 bits (24 data + 8 zero), FSYNC one BCLK wide on
+; the first bit. BCLK is an INPUT.
+; Data and FSYNC change after the FALLING edge of BCLK. The DAC reads on the next
+; falling edge, so the data gets one full period, less the delay through the Pico.
+; To start on the rising edge instead, swap each wait 1 / wait 0 pair in tdm8x4.
+; SPDX-License-Identifier: GPL-3.0-or-later
+.pio_version 0
+.program tdm8x4
+.side_set 1 opt
+.wrap_target
+    wait 1 pin 0
+    wait 0 pin 0
+    out pins, 8       side 1    ; slot 0, bit 23, with FSYNC
+    set y, 3
+    set x, 22
+bit:
+    wait 1 pin 0
+    wait 0 pin 0
+    out pins, 8       side 0
+    jmp x-- bit
+    set x, 7
+pad:
+    wait 1 pin 0
+    wait 0 pin 0
+    mov pins, null
+    jmp x-- pad
+    set x, 23
+    jmp y-- bit
+.wrap
+
+; Self-test: reads D1..D8 and FSYNC at the pins on the falling edge of BCLK,
+; which is when the DAC reads them.
+.program tdm_capture
+.wrap_target
+    wait 1 pin 9
+    wait 0 pin 9
+    in pins, 16
+.wrap
